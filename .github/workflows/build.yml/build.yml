@@ -1,4 +1,5 @@
 
+
 name: Build Kalkulator Gaji Baim
 
 on:
@@ -23,22 +24,25 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Gradle
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
-      - name: Extract project
+      - name: Extract Source
         run: |
+          mkdir project
           unzip -q Kalkulator_Gaji_Baim_Source_v1_1.zip -d project
 
       - name: Build APK
-        working-directory: project
-        run: gradle assembleDebug
+        run: |
+          PROJECT_DIR=$(dirname "$(find project -name settings.gradle -o -name settings.gradle.kts | head -n 1)")
+          echo "Project directory: $PROJECT_DIR"
+          gradle -p "$PROJECT_DIR" assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Kalkulator-Gaji-Baim
-          path: project/app/build/outputs/apk/debug/app-debug.apk
+          path: project/**/build/outputs/apk/debug/*.apk
           
